@@ -1,0 +1,32 @@
+name: Verify gateway
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y libclang-dev libkrb5-dev krb5-user curl
+          rustup update stable
+          rustup default stable
+          rustup component add rustfmt clippy
+      - run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked
+      - run: |
+          cargo install --locked kani-verifier --version 0.68.0
+          cargo kani setup
+          mkdir -p target/kani
+          kani --target-dir target/kani src/policy.rs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: tests/kerberos/pom.xml
+      - run: python3 tests/kerberos/run.py

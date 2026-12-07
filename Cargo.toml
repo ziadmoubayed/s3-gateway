@@ -1,0 +1,31 @@
+[package]
+name = "s3-hdfs-gateway"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+getrandom = "0.4"
+hdfs-native = "0.15.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+libgssapi = { version = "0.11", default-features = false }
+rustls-pemfile = "2"
+s3s = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subtle = "2"
+sync_wrapper = { version = "1", features = ["futures"] }
+time = { version = "0.3", features = ["formatting"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+# The pilot requires authenticated RPC when explicit Kerberos credentials are set.
+[patch.crates-io]
+hadoop-native = { path = "vendor/hadoop-native" }
